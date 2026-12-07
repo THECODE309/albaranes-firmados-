@@ -11923,7 +11923,7 @@
             <div class="prod-row">
                 <div class="prod-field">
                     <label>PRECIO UNITARIO (€)</label>
-                    <input id="prodPrecio" type="number" min="0" step="0.01" placeholder="Opcional">
+                   <input id="prodPrecio" type="text" inputmode="decimal" placeholder="Ej. 10,50">
                 </div>
                 <div class="prod-field">
                     <label>PRECIO EN LA FICHA</label>
@@ -12010,7 +12010,8 @@
                     Descargar ficha PDF
                 </button>
                 <button type="button" class="prod-btn prod-secondary" id="prodImprimir">
-                    Ver ficha para imprimir
+                  <i class="fa-solid fa-file-pdf"></i>
+Generar ficha comercial PDF
                 </button>
             </div>
 
@@ -12367,41 +12368,168 @@
         descargar(productoActual.pdf, productoActual.pdfNombre);
     });
 
-    $("prodImprimir").addEventListener("click", function () {
-        if (!productoActual) {
-            aviso("Selecciona un producto primero.", true);
-            return;
-        }
+  $("prodImprimir").addEventListener("click", function () {
 
-        const p = productoActual;
-        const imageURL = p.imagen ? URL.createObjectURL(p.imagen) : "";
+    if (!productoActual) {
+        aviso("Selecciona un producto primero.", true);
+        return;
+    }
 
-        const win = window.open("", "_blank");
-        if (!win) {
-            aviso("Permite las ventanas emergentes para imprimir la ficha.", true);
-            return;
-        }
+    const p = productoActual;
+    const win = window.open("", "_blank");
 
-        win.document.write(`
-            <!DOCTYPE html><html lang="es"><head><meta charset="UTF-8">
-            <title>Ficha ${escapar(p.nombre)}</title>
+    if (!win) {
+        aviso("Permite las ventanas emergentes para generar el PDF.", true);
+        return;
+    }
+
+    const imagenURL = p.imagen
+        ? URL.createObjectURL(p.imagen)
+        : "";
+
+    const mostrarPrecio =
+        p.mostrarPrecio && p.precio !== "";
+
+    win.document.write(`
+        <!DOCTYPE html>
+        <html lang="es">
+        <head>
+            <meta charset="UTF-8">
+            <title>Ficha comercial STEIL</title>
+
             <style>
-            body{font-family:Arial,sans-serif;max-width:800px;margin:40px auto;padding:20px;color:#263238}
-            h1{color:#176d79}img{max-width:100%;max-height:300px;object-fit:contain}
-            .ref{color:#667} .desc{white-space:pre-wrap;line-height:1.6}
-            </style></head><body>
-            <h1>STEIL · Ficha de producto</h1>
-            ${imageURL ? `<img src="${imageURL}">` : ""}
-            <h2>${escapar(p.nombre)}</h2>
-            <p class="ref">${escapar(p.marca)} · ${escapar(p.referencia)}</p>
-            <div class="desc">${escapar(p.descripcion)}</div>
-            ${p.mostrarPrecio && p.precio !== "" ? `<h3>Precio unitario: ${escapar(p.precio)} €</h3>` : ""}
-            <p>STEIL · Gestión Interna</p>
-            <script>window.onload=function(){window.print()}<\/script>
-            </body></html>
-        `);
-        win.document.close();
-    });
+                * { box-sizing:border-box; }
+
+                body {
+                    font-family:Arial,sans-serif;
+                    color:#263238;
+                    margin:0;
+                    padding:35px;
+                }
+
+                .cabecera {
+                    border-bottom:4px solid #176d79;
+                    padding-bottom:16px;
+                    margin-bottom:25px;
+                }
+
+                .marca {
+                    font-size:27px;
+                    font-weight:800;
+                    letter-spacing:2px;
+                    color:#176d79;
+                }
+
+                .subtitulo {
+                    font-size:10px;
+                    letter-spacing:2px;
+                    color:#68777d;
+                }
+
+                h1 {
+                    font-size:23px;
+                    margin:20px 0 8px;
+                }
+
+                .referencia {
+                    color:#68777d;
+                    font-size:13px;
+                }
+
+                .fotografia {
+                    text-align:center;
+                    margin:25px 0;
+                }
+
+                .fotografia img {
+                    max-width:100%;
+                    max-height:330px;
+                    object-fit:contain;
+                }
+
+                .descripcion {
+                    font-size:13px;
+                    line-height:1.7;
+                    white-space:pre-wrap;
+                    margin-top:20px;
+                }
+
+                .precio {
+                    margin-top:25px;
+                    padding:15px;
+                    background:#edf4f5;
+                    border-left:4px solid #176d79;
+                    font-size:20px;
+                    font-weight:bold;
+                }
+
+                footer {
+                    margin-top:45px;
+                    padding-top:12px;
+                    border-top:1px solid #ddd;
+                    color:#7b858b;
+                    font-size:10px;
+                }
+
+                @media print {
+                    body { padding:15px; }
+                }
+            </style>
+        </head>
+
+        <body>
+
+            <div class="cabecera">
+                <div class="marca">STEIL</div>
+                <div class="subtitulo">
+                    GESTIÓN INTERNA · FICHA DE PRODUCTO
+                </div>
+            </div>
+
+            ${imagenURL ? `
+                <div class="fotografia">
+                    <img src="${imagenURL}">
+                </div>
+            ` : ""}
+
+            <h1>${escapar(p.nombre)}</h1>
+
+            <div class="referencia">
+                ${p.marca ? "Marca: " + escapar(p.marca) : ""}
+                ${p.referencia ? " | Referencia: " + escapar(p.referencia) : ""}
+            </div>
+
+            <div class="descripcion">
+                ${escapar(p.descripcion)}
+            </div>
+
+            ${mostrarPrecio ? `
+                <div class="precio">
+                    Precio unitario: ${escapar(p.precio)} €
+                </div>
+            ` : ""}
+
+            <footer>
+                STEIL · Ficha comercial del producto
+            </footer>
+
+        </body>
+        </html>
+    `);
+
+    win.document.close();
+
+    win.onload = function () {
+        win.focus();
+        win.print();
+    };
+
+    aviso(
+        "Ficha preparada. Selecciona Guardar como PDF en la ventana de impresión.",
+        true
+    );
+
+});
 
     $("prodBuscar").addEventListener("input", listar);
     $("prodNuevo").addEventListener("click", limpiar);
