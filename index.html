@@ -11862,6 +11862,253 @@
             </div>
 
 
+
+<!-- =====================================================
+     STEIL · WHATSAPP WEB
+===================================================== -->
+
+<div class="page" id="page-whatsapp">
+
+<style>
+#page-whatsapp { padding-bottom:35px; }
+#page-whatsapp * { box-sizing:border-box; }
+
+#page-whatsapp .wa-header {
+    margin-bottom:22px;
+}
+#page-whatsapp .wa-header h1 {
+    margin:0;
+    font-size:27px;
+}
+#page-whatsapp .wa-header p {
+    color:#778087;
+    font-size:13px;
+}
+#page-whatsapp .wa-layout {
+    display:grid;
+    grid-template-columns:minmax(0,1.3fr) minmax(260px,.7fr);
+    gap:18px;
+}
+#page-whatsapp .wa-card {
+    background:#fff;
+    border:1px solid #e3e8ea;
+    border-radius:12px;
+    padding:22px;
+}
+#page-whatsapp .wa-card h2 {
+    font-size:16px;
+    margin:0 0 18px;
+}
+#page-whatsapp .wa-field {
+    margin-bottom:16px;
+}
+#page-whatsapp .wa-field label {
+    display:block;
+    font-size:11px;
+    font-weight:700;
+    margin-bottom:7px;
+    color:#536168;
+}
+#page-whatsapp .wa-field input,
+#page-whatsapp .wa-field textarea {
+    width:100%;
+    border:1px solid #dce3e6;
+    border-radius:8px;
+    padding:12px;
+    font:inherit;
+    font-size:13px;
+}
+#page-whatsapp .wa-field textarea {
+    min-height:150px;
+    resize:vertical;
+}
+#page-whatsapp .wa-primary {
+    width:100%;
+    border:0;
+    border-radius:8px;
+    background:#176d79;
+    color:white;
+    padding:14px;
+    font-weight:700;
+    cursor:pointer;
+}
+#page-whatsapp .wa-primary:hover {
+    background:#125965;
+}
+#page-whatsapp .wa-info {
+    background:#f4f7f8;
+    border-radius:9px;
+    padding:14px;
+    font-size:12px;
+    line-height:1.6;
+    color:#59666c;
+}
+#page-whatsapp .wa-status {
+    font-size:12px;
+    margin-top:12px;
+    color:#176d79;
+}
+@media(max-width:850px) {
+    #page-whatsapp .wa-layout {
+        grid-template-columns:1fr;
+    }
+}
+</style>
+
+<div class="wa-header">
+    <h1><i class="fa-brands fa-whatsapp"></i> WhatsApp Business</h1>
+    <p>Comunicación directa con los clientes de STEIL.</p>
+</div>
+
+<div class="wa-layout">
+
+    <section class="wa-card">
+
+        <h2>Preparar mensaje</h2>
+
+        <div class="wa-field">
+            <label>BUSCAR CLIENTE</label>
+            <input
+                type="text"
+                id="steilWaCliente"
+                list="steilWaClientesLista"
+                placeholder="Escribe el nombre del cliente..."
+                autocomplete="off"
+            >
+            <datalist id="steilWaClientesLista"></datalist>
+        </div>
+
+        <div class="wa-field">
+            <label>TELÉFONO DEL CLIENTE</label>
+            <input
+                type="tel"
+                id="steilWaTelefono"
+                placeholder="Ej. 600123456 o +34600123456"
+            >
+        </div>
+
+        <div class="wa-field">
+            <label>MENSAJE</label>
+            <textarea
+                id="steilWaMensaje"
+                placeholder="Escribe aquí tu mensaje..."
+            ></textarea>
+        </div>
+
+        <button
+            type="button"
+            class="wa-primary"
+            id="steilWaAbrir"
+        >
+            <i class="fa-brands fa-whatsapp"></i>
+            Abrir conversación en WhatsApp Web
+        </button>
+
+        <div class="wa-status" id="steilWaEstado"></div>
+
+    </section>
+
+    <aside class="wa-card">
+
+        <h2>Conexión WhatsApp</h2>
+
+        <div class="wa-info">
+            <p><strong>Funcionamiento:</strong></p>
+            <p>1. Selecciona o escribe el cliente.</p>
+            <p>2. Introduce su teléfono.</p>
+            <p>3. Redacta el mensaje.</p>
+            <p>4. Pulsa Abrir WhatsApp Web.</p>
+            <p>5. WhatsApp abrirá la conversación con el texto preparado. Tú confirmarás el envío.</p>
+        </div>
+
+        <div class="wa-info" style="margin-top:14px;">
+            <strong>Importante:</strong>
+            <p>Debes tener WhatsApp Web iniciado en este navegador. Si no has iniciado sesión, tendrás que escanear el QR.</p>
+        </div>
+
+    </aside>
+
+</div>
+
+<script>
+(function () {
+
+    const cliente = document.getElementById("steilWaCliente");
+    const telefono = document.getElementById("steilWaTelefono");
+    const mensaje = document.getElementById("steilWaMensaje");
+    const lista = document.getElementById("steilWaClientesLista");
+    const boton = document.getElementById("steilWaAbrir");
+    const estado = document.getElementById("steilWaEstado");
+
+    // Cargar nombres de la base oficial STEIL.
+    try {
+        if (typeof CLIENTES_STEIL !== "undefined" &&
+            Array.isArray(CLIENTES_STEIL)) {
+
+            CLIENTES_STEIL.forEach(function (nombre) {
+                const opcion = document.createElement("option");
+                opcion.value = nombre;
+                lista.appendChild(opcion);
+            });
+        }
+    } catch (error) {
+        console.warn("No se pudo cargar la lista de clientes.", error);
+    }
+
+    boton.addEventListener("click", function () {
+
+        let numero = telefono.value.replace(/\D/g, "");
+        const texto = mensaje.value.trim();
+
+        if (!cliente.value.trim()) {
+            estado.textContent = "Selecciona o escribe el cliente.";
+            cliente.focus();
+            return;
+        }
+
+        if (!numero) {
+            estado.textContent = "Introduce el teléfono del cliente.";
+            telefono.focus();
+            return;
+        }
+
+        // Prefijo internacional para números españoles.
+        if (numero.startsWith("00")) {
+            numero = numero.substring(2);
+        } else if (numero.length === 9) {
+            numero = "34" + numero;
+        }
+
+        if (numero.length < 9 || numero.length > 15) {
+            estado.textContent = "Comprueba el número de teléfono.";
+            telefono.focus();
+            return;
+        }
+
+        if (!texto) {
+            estado.textContent = "Escribe el mensaje antes de continuar.";
+            mensaje.focus();
+            return;
+        }
+
+        const url =
+            "https://web.whatsapp.com/send?phone=" +
+            numero +
+            "&text=" +
+            encodeURIComponent(texto);
+
+        window.open(url, "_blank");
+
+        estado.textContent =
+            "Abriendo WhatsApp Web. Comprueba la conversación y pulsa Enviar.";
+
+    });
+
+})();
+</script>
+
+</div>
+<!-- FIN WHATSAPP STEIL -->
             <!-- =================================================
                  ALMACÉN
             ================================================== -->
