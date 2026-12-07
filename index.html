@@ -11842,24 +11842,586 @@
                  PRODUCTOS
             ================================================== -->
 
-            <div
-                class="page"
-                id="page-productos"
-            >
+           
+<div class="page" id="page-productos">
 
-                <div class="empty-page">
+<style>
+#page-productos {padding-bottom:35px}
+#page-productos * {box-sizing:border-box}
+#page-productos .prod-head {display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+#page-productos h1 {margin:0;font-size:26px}
+#page-productos .prod-muted {color:#7b858b;font-size:12px}
+#page-productos .prod-layout {display:grid;grid-template-columns:minmax(0,1.1fr) minmax(280px,.9fr);gap:18px}
+#page-productos .prod-card {background:#fff;border:1px solid #e2e8ea;border-radius:11px;padding:20px;margin-bottom:16px}
+#page-productos .prod-card h2 {font-size:15px;margin:0 0 16px}
+#page-productos .prod-field {margin-bottom:13px}
+#page-productos .prod-field label {display:block;font-size:11px;font-weight:700;margin-bottom:6px;color:#526168}
+#page-productos .prod-field input,#page-productos .prod-field textarea {width:100%;padding:10px;border:1px solid #dce3e6;border-radius:7px;font:inherit;font-size:13px}
+#page-productos .prod-field textarea {min-height:100px;resize:vertical}
+#page-productos .prod-row {display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#page-productos .prod-btn {border:0;border-radius:7px;padding:10px 14px;cursor:pointer;font-size:12px;font-weight:700}
+#page-productos .prod-primary {background:#176d79;color:white}
+#page-productos .prod-secondary {background:#edf1f2;color:#34434a}
+#page-productos .prod-danger {background:#fff0f0;color:#a52b2b}
+#page-productos .prod-actions {display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#page-productos .prod-file {background:#f7f9fa;border:1px dashed #cbd5d9;border-radius:8px;padding:12px}
+#page-productos .prod-file input {font-size:12px;width:100%}
+#page-productos .prod-preview {max-width:100%;max-height:180px;object-fit:contain;display:block;margin-top:10px;border-radius:7px}
+#page-productos .prod-list {display:grid;gap:9px}
+#page-productos .prod-item {display:flex;align-items:center;gap:12px;border:1px solid #e5eaec;border-radius:9px;padding:10px}
+#page-productos .prod-thumb {width:58px;height:58px;object-fit:contain;background:#f4f6f7;border-radius:6px;flex-shrink:0}
+#page-productos .prod-item-info {flex:1;min-width:0}
+#page-productos .prod-item-info strong {display:block;font-size:13px}
+#page-productos .prod-item-info small {display:block;color:#7b858b;font-size:11px;margin-top:4px}
+#page-productos .prod-item-actions {display:flex;gap:5px;flex-wrap:wrap}
+#page-productos .prod-item-actions button {border:0;border-radius:6px;padding:7px 9px;cursor:pointer}
+#page-productos .prod-check {font-size:12px;color:#526168;display:flex;align-items:center;gap:7px}
+#page-productos .prod-notice {font-size:12px;margin-top:10px;color:#176d79}
+#page-productos .prod-empty {padding:22px;text-align:center;color:#8a959a;font-size:12px;background:#f8fafa;border-radius:8px}
+@media(max-width:850px){#page-productos .prod-layout{grid-template-columns:1fr}}
+@media(max-width:520px){#page-productos .prod-row{grid-template-columns:1fr}}
+</style>
 
-                    <h1>
-                        Productos
-                    </h1>
+<div class="prod-head">
+    <div>
+        <h1>Catálogo de productos</h1>
+        <p class="prod-muted">Archivo comercial e histórico de productos STEIL</p>
+    </div>
+    <button type="button" class="prod-btn prod-primary" id="prodNuevo">
+        <i class="fa-solid fa-plus"></i> Nuevo producto
+    </button>
+</div>
 
-                    <p>
-                        Módulo en desarrollo.
-                    </p>
+<div class="prod-layout">
 
+    <section class="prod-card">
+        <h2 id="prodFormTitulo">Ficha del producto</h2>
+
+        <form id="prodFormulario">
+
+            <div class="prod-row">
+                <div class="prod-field">
+                    <label>REFERENCIA</label>
+                    <input id="prodReferencia" placeholder="Referencia del fabricante">
                 </div>
-
+                <div class="prod-field">
+                    <label>MARCA</label>
+                    <input id="prodMarca" placeholder="Marca">
+                </div>
             </div>
+
+            <div class="prod-field">
+                <label>NOMBRE DEL PRODUCTO *</label>
+                <input id="prodNombre" required placeholder="Nombre del artículo">
+            </div>
+
+            <div class="prod-field">
+                <label>DESCRIPCIÓN Y CARACTERÍSTICAS</label>
+                <textarea id="prodDescripcion" placeholder="Descripción comercial, medidas, características técnicas..."></textarea>
+            </div>
+
+            <div class="prod-row">
+                <div class="prod-field">
+                    <label>PRECIO UNITARIO (€)</label>
+                    <input id="prodPrecio" type="number" min="0" step="0.01" placeholder="Opcional">
+                </div>
+                <div class="prod-field">
+                    <label>PRECIO EN LA FICHA</label>
+                    <label class="prod-check">
+                        <input type="checkbox" id="prodMostrarPrecio">
+                        Mostrar precio al cliente
+                    </label>
+                </div>
+            </div>
+
+            <div class="prod-field">
+                <label>FOTOGRAFÍA DEL PRODUCTO</label>
+                <div class="prod-file">
+                    <input type="file" id="prodImagen" accept="image/*">
+                    <img id="prodImagenPreview" class="prod-preview" hidden>
+                    <small class="prod-muted" id="prodImagenNombre">Selecciona una fotografía desde tu ordenador.</small>
+                </div>
+            </div>
+
+            <div class="prod-field">
+                <label>FICHA TÉCNICA PDF</label>
+                <div class="prod-file">
+                    <input type="file" id="prodPDF" accept="application/pdf,.pdf">
+                    <small class="prod-muted" id="prodPDFNombre">Selecciona el PDF del fabricante.</small>
+                </div>
+            </div>
+
+            <div class="prod-actions">
+                <button class="prod-btn prod-primary" type="submit">
+                    <i class="fa-solid fa-floppy-disk"></i> Guardar producto
+                </button>
+                <button class="prod-btn prod-secondary" type="button" id="prodLimpiar">
+                    Limpiar
+                </button>
+            </div>
+
+            <div class="prod-notice" id="prodAviso"></div>
+        </form>
+    </section>
+
+    <section>
+
+        <div class="prod-card">
+            <h2>Histórico de productos</h2>
+            <div class="prod-field">
+                <input id="prodBuscar" placeholder="Buscar por nombre, referencia o marca...">
+            </div>
+            <div class="prod-list" id="prodLista">
+                <div class="prod-empty">Cargando catálogo...</div>
+            </div>
+        </div>
+
+        <div class="prod-card">
+            <h2>Enviar ficha al cliente</h2>
+
+            <div class="prod-field">
+                <label>TELÉFONO PARA WHATSAPP</label>
+                <input id="prodTelefono" type="tel" placeholder="Ej. 600123456">
+            </div>
+
+            <div class="prod-field">
+                <label>CORREO ELECTRÓNICO</label>
+                <input id="prodCorreo" type="email" placeholder="cliente@empresa.com">
+            </div>
+
+            <div class="prod-muted" id="prodSeleccionado">
+                Selecciona un producto del histórico para preparar su envío.
+            </div>
+
+            <div class="prod-actions">
+                <button type="button" class="prod-btn prod-primary" id="prodWhatsApp">
+                    <i class="fa-brands fa-whatsapp"></i> Preparar WhatsApp
+                </button>
+                <button type="button" class="prod-btn prod-secondary" id="prodEmail">
+                    <i class="fa-solid fa-envelope"></i> Preparar correo
+                </button>
+            </div>
+
+            <div class="prod-actions">
+                <button type="button" class="prod-btn prod-secondary" id="prodDescargarFoto">
+                    Descargar fotografía
+                </button>
+                <button type="button" class="prod-btn prod-secondary" id="prodDescargarPDF">
+                    Descargar ficha PDF
+                </button>
+                <button type="button" class="prod-btn prod-secondary" id="prodImprimir">
+                    Ver ficha para imprimir
+                </button>
+            </div>
+
+            <div class="prod-notice" id="prodEnvioAviso"></div>
+        </div>
+
+    </section>
+</div>
+
+<script>
+(function () {
+    "use strict";
+
+    if (window.__STEIL_CATALOGO_V1__) return;
+    window.__STEIL_CATALOGO_V1__ = true;
+
+    const DB_NAME = "STEIL_CATALOGO_PRODUCTOS";
+    const DB_VERSION = 1;
+    const STORE = "productos";
+
+    let db = null;
+    let productoActual = null;
+    let imagenTemporal = null;
+    let pdfTemporal = null;
+    let imagenURL = null;
+
+    const $ = id => document.getElementById(id);
+
+    function aviso(texto, envio) {
+        $(envio ? "prodEnvioAviso" : "prodAviso").textContent = texto;
+    }
+
+    function abrirBD() {
+        return new Promise((resolve, reject) => {
+            const request = indexedDB.open(DB_NAME, DB_VERSION);
+
+            request.onupgradeneeded = function () {
+                const database = request.result;
+                if (!database.objectStoreNames.contains(STORE)) {
+                    database.createObjectStore(STORE, { keyPath: "id" });
+                }
+            };
+
+            request.onsuccess = () => resolve(request.result);
+            request.onerror = () => reject(request.error);
+        });
+    }
+
+    function operar(tipo, datos) {
+        return new Promise((resolve, reject) => {
+            const tx = db.transaction(STORE, "readwrite");
+            const store = tx.objectStore(STORE);
+            let request;
+
+            if (tipo === "listar") request = store.getAll();
+            if (tipo === "guardar") request = store.put(datos);
+            if (tipo === "borrar") request = store.delete(datos);
+
+            request.onsuccess = () => resolve(request.result);
+            request.onerror = () => reject(request.error);
+        });
+    }
+
+    function escapar(texto) {
+        return String(texto || "").replace(/[&<>"']/g, c => ({
+            "&": "&amp;", "<": "&lt;", ">": "&gt;",
+            '"': "&quot;", "'": "&#039;"
+        })[c]);
+    }
+
+    function descargar(blob, nombre) {
+        if (!blob) return false;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = nombre || "documento";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+        return true;
+    }
+
+    async function listar() {
+        const productos = await operar("listar");
+        const busqueda = $("prodBuscar").value.toLowerCase().trim();
+
+        const filtrados = productos.filter(p =>
+            [p.nombre, p.referencia, p.marca]
+                .join(" ").toLowerCase().includes(busqueda)
+        );
+
+        const lista = $("prodLista");
+        lista.innerHTML = "";
+
+        if (!filtrados.length) {
+            lista.innerHTML = '<div class="prod-empty">No hay productos guardados.</div>';
+            return;
+        }
+
+        filtrados.sort((a,b) => a.nombre.localeCompare(b.nombre));
+
+        filtrados.forEach(p => {
+            const item = document.createElement("div");
+            item.className = "prod-item";
+
+            const img = document.createElement("img");
+            img.className = "prod-thumb";
+            img.alt = "Fotografía del producto";
+
+            if (p.imagen) {
+                img.src = URL.createObjectURL(p.imagen);
+            }
+
+            const info = document.createElement("div");
+            info.className = "prod-item-info";
+            info.innerHTML =
+                `<strong>${escapar(p.nombre)}</strong>
+                 <small>${escapar(p.referencia || "")} · ${escapar(p.marca || "")}</small>`;
+
+            const actions = document.createElement("div");
+            actions.className = "prod-item-actions";
+
+            const editar = document.createElement("button");
+            editar.type = "button";
+            editar.textContent = "Abrir";
+            editar.className = "prod-btn prod-secondary";
+            editar.addEventListener("click", () => cargarFormulario(p));
+
+            const borrar = document.createElement("button");
+            borrar.type = "button";
+            borrar.textContent = "Eliminar";
+            borrar.className = "prod-btn prod-danger";
+            borrar.addEventListener("click", async () => {
+                if (!confirm("¿Quieres eliminar este producto del catálogo?")) return;
+                await operar("borrar", p.id);
+                if (productoActual && productoActual.id === p.id) limpiar();
+                await listar();
+            });
+
+            actions.append(editar, borrar);
+            item.append(img, info, actions);
+            lista.appendChild(item);
+        });
+    }
+
+    function limpiar() {
+        productoActual = null;
+        imagenTemporal = null;
+        pdfTemporal = null;
+
+        $("prodFormulario").reset();
+        $("prodFormTitulo").textContent = "Ficha del producto";
+        $("prodImagenPreview").hidden = true;
+        $("prodImagenNombre").textContent = "Selecciona una fotografía desde tu ordenador.";
+        $("prodPDFNombre").textContent = "Selecciona el PDF del fabricante.";
+        $("prodSeleccionado").textContent = "Selecciona un producto del histórico para preparar su envío.";
+
+        if (imagenURL) URL.revokeObjectURL(imagenURL);
+        imagenURL = null;
+        aviso("");
+        aviso("", true);
+    }
+
+    function cargarFormulario(p) {
+        productoActual = p;
+        imagenTemporal = p.imagen || null;
+        pdfTemporal = p.pdf || null;
+
+        $("prodReferencia").value = p.referencia || "";
+        $("prodMarca").value = p.marca || "";
+        $("prodNombre").value = p.nombre || "";
+        $("prodDescripcion").value = p.descripcion || "";
+        $("prodPrecio").value = p.precio ?? "";
+        $("prodMostrarPrecio").checked = !!p.mostrarPrecio;
+
+        $("prodImagen").value = "";
+        $("prodPDF").value = "";
+
+        if (imagenURL) URL.revokeObjectURL(imagenURL);
+
+        if (p.imagen) {
+            imagenURL = URL.createObjectURL(p.imagen);
+            $("prodImagenPreview").src = imagenURL;
+            $("prodImagenPreview").hidden = false;
+        } else {
+            $("prodImagenPreview").hidden = true;
+        }
+
+        $("prodImagenNombre").textContent = p.imagenNombre || "Sin fotografía";
+        $("prodPDFNombre").textContent = p.pdfNombre || "Sin ficha técnica PDF";
+        $("prodFormTitulo").textContent = "Editar producto";
+        $("prodSeleccionado").textContent = "Producto seleccionado: " + p.nombre;
+        aviso("Producto cargado para editar.");
+        $("prodFormulario").scrollIntoView({behavior:"smooth", block:"start"});
+    }
+
+    $("prodImagen").addEventListener("change", function () {
+        const file = this.files[0];
+        if (!file) return;
+        if (!file.type.startsWith("image/")) {
+            aviso("Selecciona un archivo de imagen válido.");
+            this.value = "";
+            return;
+        }
+
+        imagenTemporal = file;
+        $("prodImagenNombre").textContent = file.name;
+
+        if (imagenURL) URL.revokeObjectURL(imagenURL);
+        imagenURL = URL.createObjectURL(file);
+        $("prodImagenPreview").src = imagenURL;
+        $("prodImagenPreview").hidden = false;
+    });
+
+    $("prodPDF").addEventListener("change", function () {
+        const file = this.files[0];
+        if (!file) return;
+
+        if (file.type !== "application/pdf" &&
+            !file.name.toLowerCase().endsWith(".pdf")) {
+            aviso("El documento debe ser un PDF.");
+            this.value = "";
+            return;
+        }
+
+        pdfTemporal = file;
+        $("prodPDFNombre").textContent = file.name;
+    });
+
+    $("prodFormulario").addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        const nombre = $("prodNombre").value.trim();
+        if (!nombre) {
+            aviso("El nombre del producto es obligatorio.");
+            return;
+        }
+
+        const p = {
+            id: productoActual ? productoActual.id : "prod_" + Date.now(),
+            referencia: $("prodReferencia").value.trim(),
+            marca: $("prodMarca").value.trim(),
+            nombre,
+            descripcion: $("prodDescripcion").value.trim(),
+            precio: $("prodPrecio").value,
+            mostrarPrecio: $("prodMostrarPrecio").checked,
+            imagen: imagenTemporal,
+            imagenNombre: imagenTemporal
+                ? (imagenTemporal.name || productoActual?.imagenNombre || "fotografia")
+                : "",
+            pdf: pdfTemporal,
+            pdfNombre: pdfTemporal
+                ? (pdfTemporal.name || productoActual?.pdfNombre || "ficha.pdf")
+                : "",
+            actualizado: new Date().toISOString()
+        };
+
+        try {
+            await operar("guardar", p);
+            productoActual = p;
+            $("prodSeleccionado").textContent = "Producto seleccionado: " + p.nombre;
+            aviso("Producto guardado correctamente en el catálogo de este navegador.");
+            await listar();
+        } catch (error) {
+            console.error(error);
+            aviso("No se pudo guardar. Puede que el archivo sea demasiado grande.");
+        }
+    });
+
+    function telefonoNormalizado() {
+        let n = $("prodTelefono").value.replace(/\D/g, "");
+        if (n.startsWith("00")) n = n.slice(2);
+        else if (n.length === 9) n = "34" + n;
+        return n;
+    }
+
+    function textoFicha(p) {
+        let texto = "STEIL · FICHA DE PRODUCTO\n";
+        texto += p.nombre + "\n";
+        if (p.referencia) texto += "Referencia: " + p.referencia + "\n";
+        if (p.marca) texto += "Marca: " + p.marca + "\n";
+        if (p.descripcion) texto += "\n" + p.descripcion + "\n";
+        if (p.mostrarPrecio && p.precio !== "") {
+            texto += "\nPrecio unitario: " + p.precio + " €";
+        }
+        texto += "\n\nFotografía y ficha técnica disponibles como archivos adjuntos.";
+        return texto;
+    }
+
+    $("prodWhatsApp").addEventListener("click", function () {
+        if (!productoActual) {
+            aviso("Primero selecciona un producto.", true);
+            return;
+        }
+
+        const numero = telefonoNormalizado();
+        if (!numero) {
+            aviso("Introduce el teléfono del cliente.", true);
+            $("prodTelefono").focus();
+            return;
+        }
+
+        descargar(productoActual.imagen, productoActual.imagenNombre);
+        descargar(productoActual.pdf, productoActual.pdfNombre);
+
+        const url = "https://web.whatsapp.com/send?phone=" +
+            numero + "&text=" + encodeURIComponent(textoFicha(productoActual));
+
+        window.open(url, "_blank");
+        aviso("Archivos descargados. Adjunta la fotografía y el PDF en WhatsApp y pulsa Enviar.", true);
+    });
+
+    $("prodEmail").addEventListener("click", function () {
+        if (!productoActual) {
+            aviso("Primero selecciona un producto.", true);
+            return;
+        }
+
+        const correo = $("prodCorreo").value.trim();
+        if (!correo) {
+            aviso("Introduce el correo del cliente.", true);
+            $("prodCorreo").focus();
+            return;
+        }
+
+        descargar(productoActual.imagen, productoActual.imagenNombre);
+        descargar(productoActual.pdf, productoActual.pdfNombre);
+
+        const asunto = "Ficha de producto STEIL - " + productoActual.nombre;
+        const cuerpo = textoFicha(productoActual) +
+            "\n\nAdjuntamos la fotografía y la ficha técnica del producto.";
+
+        window.location.href = "mailto:" + encodeURIComponent(correo) +
+            "?subject=" + encodeURIComponent(asunto) +
+            "&body=" + encodeURIComponent(cuerpo);
+
+        aviso("Se ha preparado el correo. Adjunta los archivos descargados antes de enviarlo.", true);
+    });
+
+    $("prodDescargarFoto").addEventListener("click", function () {
+        if (!productoActual || !productoActual.imagen) {
+            aviso("Este producto no tiene fotografía.", true);
+            return;
+        }
+        descargar(productoActual.imagen, productoActual.imagenNombre);
+    });
+
+    $("prodDescargarPDF").addEventListener("click", function () {
+        if (!productoActual || !productoActual.pdf) {
+            aviso("Este producto no tiene ficha técnica PDF.", true);
+            return;
+        }
+        descargar(productoActual.pdf, productoActual.pdfNombre);
+    });
+
+    $("prodImprimir").addEventListener("click", function () {
+        if (!productoActual) {
+            aviso("Selecciona un producto primero.", true);
+            return;
+        }
+
+        const p = productoActual;
+        const imageURL = p.imagen ? URL.createObjectURL(p.imagen) : "";
+
+        const win = window.open("", "_blank");
+        if (!win) {
+            aviso("Permite las ventanas emergentes para imprimir la ficha.", true);
+            return;
+        }
+
+        win.document.write(`
+            <!DOCTYPE html><html lang="es"><head><meta charset="UTF-8">
+            <title>Ficha ${escapar(p.nombre)}</title>
+            <style>
+            body{font-family:Arial,sans-serif;max-width:800px;margin:40px auto;padding:20px;color:#263238}
+            h1{color:#176d79}img{max-width:100%;max-height:300px;object-fit:contain}
+            .ref{color:#667} .desc{white-space:pre-wrap;line-height:1.6}
+            </style></head><body>
+            <h1>STEIL · Ficha de producto</h1>
+            ${imageURL ? `<img src="${imageURL}">` : ""}
+            <h2>${escapar(p.nombre)}</h2>
+            <p class="ref">${escapar(p.marca)} · ${escapar(p.referencia)}</p>
+            <div class="desc">${escapar(p.descripcion)}</div>
+            ${p.mostrarPrecio && p.precio !== "" ? `<h3>Precio unitario: ${escapar(p.precio)} €</h3>` : ""}
+            <p>STEIL · Gestión Interna</p>
+            <script>window.onload=function(){window.print()}<\/script>
+            </body></html>
+        `);
+        win.document.close();
+    });
+
+    $("prodBuscar").addEventListener("input", listar);
+    $("prodNuevo").addEventListener("click", limpiar);
+    $("prodLimpiar").addEventListener("click", limpiar);
+
+    (async function iniciar() {
+        try {
+            db = await abrirBD();
+            await listar();
+        } catch (error) {
+            console.error(error);
+            aviso("No se pudo abrir la base de datos local del catálogo.");
+        }
+    })();
+
+})();
+</script>
+
+</div>
+
 
 
 
