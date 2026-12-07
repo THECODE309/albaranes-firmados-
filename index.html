@@ -81,6 +81,11 @@
                 <i class="fa-solid fa-file-lines"></i>
                 <span>Albaranes</span>
             </a>
+            <a href="#" class="nav-item" data-page="agenda">
+    <i class="fa-solid fa-calendar-week"></i>
+    <span>Agenda</span>
+</a>
+            
 
             <a href="#" class="nav-item" data-page="facturas">
                 <i class="fa-solid fa-file-invoice"></i>
@@ -607,7 +612,186 @@
      CLIENTES · BASE DE 294 CLIENTES STEIL
 ================================================== -->
 
-<div class="page" id="page-clientes">
+<!-- =================================================
+     AGENDA · CONTROL SEMANAL STEIL
+================================================== -->
+<div class="page" id="page-agenda">
+    <style>
+        #page-agenda { color:#263238; padding-bottom:34px; }
+        #page-agenda * { box-sizing:border-box; }
+        #page-agenda .agenda-head {
+            display:flex; justify-content:space-between; align-items:flex-end;
+            gap:18px; flex-wrap:wrap; margin-bottom:20px;
+        }
+        #page-agenda .agenda-kicker {
+            display:block; font-size:11px; font-weight:800; letter-spacing:1.2px;
+            color:#778087; margin-bottom:6px;
+        }
+        #page-agenda h1 { margin:0; font-size:28px; }
+        #page-agenda .agenda-subtitle { margin:6px 0 0; color:#778087; font-size:13px; }
+        #page-agenda .agenda-controls { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+        #page-agenda .agenda-week-label { min-width:190px; text-align:center; font-weight:800; font-size:15px; }
+        #page-agenda .agenda-control {
+            border:1px solid #dfe4e7; background:#fff; border-radius:8px;
+            padding:9px 12px; cursor:pointer; color:#34434a; font:inherit;
+        }
+        #page-agenda .agenda-control:hover { background:#f4f7f7; }
+        #page-agenda .agenda-control.primary { background:#176d79; color:#fff; border-color:#176d79; }
+        #page-agenda .agenda-summary {
+            display:flex; gap:10px; flex-wrap:wrap; margin:0 0 18px;
+        }
+        #page-agenda .agenda-stat {
+            background:#fff; border:1px solid #e4e9eb; border-radius:10px;
+            padding:11px 14px; min-width:145px; flex:1;
+        }
+        #page-agenda .agenda-stat span { display:block; color:#7a858b; font-size:11px; margin-bottom:4px; }
+        #page-agenda .agenda-stat strong { font-size:21px; }
+        #page-agenda .agenda-overdue {
+            background:#fff9ed; border:1px solid #f0dfb9; border-radius:11px;
+            padding:15px; margin-bottom:18px;
+        }
+        #page-agenda .agenda-overdue h2 { margin:0 0 10px; font-size:15px; }
+        #page-agenda .agenda-overdue-list { display:grid; gap:7px; }
+        #page-agenda .agenda-overdue-empty { color:#8a7b5b; font-size:12px; }
+        #page-agenda .agenda-week-grid {
+            display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px; align-items:stretch;
+        }
+        #page-agenda .agenda-day {
+            min-width:0; background:#fff; border:1px solid #e3e8ea; border-radius:11px;
+            overflow:hidden; display:flex; flex-direction:column; min-height:235px;
+        }
+        #page-agenda .agenda-day.today { border:2px solid #176d79; }
+        #page-agenda .agenda-day-head {
+            padding:12px 13px; background:#f7f9fa; border-bottom:1px solid #e8edef;
+            display:flex; justify-content:space-between; align-items:center; gap:8px;
+        }
+        #page-agenda .agenda-day-name { font-size:11px; font-weight:800; letter-spacing:.7px; }
+        #page-agenda .agenda-day-date { color:#7a858b; font-size:11px; margin-top:3px; }
+        #page-agenda .agenda-day-count {
+            border-radius:20px; background:#e9eff0; padding:4px 7px; font-size:10px; white-space:nowrap;
+        }
+        #page-agenda .agenda-day-body { padding:11px; display:flex; flex-direction:column; gap:8px; flex:1; }
+        #page-agenda .agenda-item {
+            display:flex; gap:8px; align-items:flex-start; padding:9px;
+            border:1px solid #e9edef; border-radius:8px; background:#fff;
+        }
+        #page-agenda .agenda-item input[type=checkbox] { margin:2px 0 0; accent-color:#176d79; flex:0 0 auto; }
+        #page-agenda .agenda-item-main { min-width:0; flex:1; }
+        #page-agenda .agenda-item-text { font-size:12px; line-height:1.4; overflow-wrap:anywhere; }
+        #page-agenda .agenda-item.done .agenda-item-text { text-decoration:line-through; color:#899398; }
+        #page-agenda .agenda-item-meta { display:flex; gap:6px; flex-wrap:wrap; margin-top:5px; }
+        #page-agenda .agenda-tag { font-size:9px; color:#657178; background:#f0f3f4; padding:3px 6px; border-radius:10px; }
+        #page-agenda .agenda-add {
+            margin-top:auto; border:1px dashed #cbd4d8; background:#fbfcfc;
+            color:#176d79; border-radius:8px; padding:9px; cursor:pointer;
+            font-size:11px; font-weight:700; text-align:left;
+        }
+        #page-agenda .agenda-add:hover { background:#f0f7f7; }
+        #page-agenda .agenda-add-form { display:grid; gap:7px; }
+        #page-agenda .agenda-add-form input,
+        #page-agenda .agenda-add-form select {
+            width:100%; min-width:0; border:1px solid #d8e0e3; border-radius:7px;
+            padding:9px; font:inherit; font-size:12px; background:#fff;
+        }
+        #page-agenda .agenda-form-actions { display:flex; gap:6px; }
+        #page-agenda .agenda-form-actions button {
+            border:0; border-radius:7px; padding:8px 10px; cursor:pointer; font-size:11px;
+        }
+        #page-agenda .agenda-save { background:#176d79; color:#fff; }
+        #page-agenda .agenda-cancel { background:#eef1f2; color:#47545a; }
+        #page-agenda .agenda-weekend {
+            margin-top:15px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px;
+        }
+        #page-agenda .agenda-weekend-card {
+            background:#fafbfb; border:1px dashed #cbd4d8; border-radius:10px; padding:13px;
+        }
+        #page-agenda .agenda-weekend-card h3 { margin:0 0 8px; font-size:12px; letter-spacing:.5px; }
+        #page-agenda .agenda-weekend-card textarea {
+            display:block; width:100%; min-height:72px; resize:vertical; border:1px solid #e0e6e8;
+            border-radius:7px; padding:9px; font:inherit; font-size:12px; background:#fff;
+        }
+        #page-agenda .agenda-weekend-note { margin-top:7px; color:#778087; font-size:10px; }
+        #page-agenda .agenda-footer {
+            display:flex; justify-content:space-between; align-items:center; gap:10px;
+            flex-wrap:wrap; margin-top:15px; color:#7a858b; font-size:11px;
+        }
+        #page-agenda .agenda-history { margin-top:18px; }
+        #page-agenda .agenda-history summary { cursor:pointer; font-size:12px; font-weight:700; color:#526168; }
+        #page-agenda .agenda-history-list { display:grid; gap:7px; margin-top:10px; }
+        #page-agenda .agenda-history-row {
+            display:flex; justify-content:space-between; gap:10px; padding:9px 11px;
+            border:1px solid #e8edef; border-radius:8px; background:#fff; font-size:11px;
+        }
+        #page-agenda .agenda-history-row span:last-child { color:#879197; white-space:nowrap; }
+        #page-agenda .agenda-empty { color:#a0a9ad; font-size:11px; padding:5px 1px; }
+        @media(max-width:1250px) {
+            #page-agenda .agenda-week-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+        }
+        @media(max-width:760px) {
+            #page-agenda .agenda-week-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+            #page-agenda .agenda-weekend { grid-template-columns:1fr; }
+            #page-agenda .agenda-week-label { min-width:150px; }
+        }
+        @media(max-width:520px) {
+            #page-agenda .agenda-week-grid { grid-template-columns:1fr; }
+            #page-agenda .agenda-day { min-height:160px; }
+            #page-agenda .agenda-controls { width:100%; }
+            #page-agenda .agenda-week-label { flex:1; }
+        }
+    </style>
+
+    <div class="agenda-head">
+        <div>
+            <span class="agenda-kicker">ORGANIZACIÓN PERSONAL Y DE TRABAJO</span>
+            <h1>Agenda semanal</h1>
+            <p class="agenda-subtitle">Tus tareas, visitas y recordatorios. Lo pendiente continúa contigo de una semana a otra.</p>
+        </div>
+        <div class="agenda-controls">
+            <button type="button" class="agenda-control" id="agendaPrev" aria-label="Semana anterior"><i class="fa-solid fa-chevron-left"></i></button>
+            <div class="agenda-week-label" id="agendaWeekLabel">Semana</div>
+            <button type="button" class="agenda-control" id="agendaNext" aria-label="Semana siguiente"><i class="fa-solid fa-chevron-right"></i></button>
+            <button type="button" class="agenda-control primary" id="agendaToday">Hoy</button>
+        </div>
+    </div>
+
+    <div class="agenda-summary">
+        <div class="agenda-stat"><span>PENDIENTES ESTA SEMANA</span><strong id="agendaPendingCount">0</strong></div>
+        <div class="agenda-stat"><span>ARRASTRADAS DE OTRAS SEMANAS</span><strong id="agendaOverdueCount">0</strong></div>
+        <div class="agenda-stat"><span>REALIZADAS</span><strong id="agendaDoneCount">0</strong></div>
+    </div>
+
+    <section class="agenda-overdue" id="agendaOverduePanel">
+        <h2><i class="fa-solid fa-rotate-right"></i> Pendientes de semanas anteriores</h2>
+        <div class="agenda-overdue-list" id="agendaOverdueList"></div>
+    </section>
+
+    <div class="agenda-week-grid" id="agendaWeekGrid"></div>
+
+    <div class="agenda-weekend">
+        <section class="agenda-weekend-card">
+            <h3><i class="fa-regular fa-note-sticky"></i> SÁBADO · NOTAS LIBRES</h3>
+            <textarea id="agendaSaturdayNotes" placeholder="Anotaciones del sábado..."></textarea>
+            <div class="agenda-weekend-note" id="agendaSaturdayStatus">Notas guardadas automáticamente.</div>
+        </section>
+        <section class="agenda-weekend-card">
+            <h3><i class="fa-regular fa-note-sticky"></i> DOMINGO · NOTAS LIBRES</h3>
+            <textarea id="agendaSundayNotes" placeholder="Anotaciones del domingo..."></textarea>
+            <div class="agenda-weekend-note" id="agendaSundayStatus">Notas guardadas automáticamente.</div>
+        </section>
+    </div>
+
+    <div class="agenda-footer">
+        <span><i class="fa-solid fa-cloud-arrow-down"></i> Guardado en este navegador automáticamente.</span>
+        <span>Marca el check para cerrar una tarea; dejará de aparecer entre las pendientes.</span>
+    </div>
+
+    <details class="agenda-history">
+        <summary>Consultar tareas realizadas</summary>
+        <div class="agenda-history-list" id="agendaHistoryList"></div>
+    </details>
+</div>
+<!-- FIN AGENDA -->    
+            <div class="page" id="page-clientes">
 
     <style>
         #page-clientes .clientes-header {
@@ -14870,6 +15054,349 @@ documentoData:
     );
 
 
+})();
+    /* =====================================================
+   AGENDA SEMANAL STEIL
+   Guardado automático en el navegador
+===================================================== */
+
+(function () {
+    const STORAGE_KEY = 'steil_agenda_semanal_v1';
+
+    let agendaData = {
+        tasks: [],
+        notes: {}
+    };
+
+    let currentMonday = getMonday(new Date());
+
+    function loadData() {
+        try {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                agendaData.tasks = Array.isArray(parsed.tasks) ? parsed.tasks : [];
+                agendaData.notes = parsed.notes || {};
+            }
+        } catch (error) {
+            console.error('Error cargando Agenda:', error);
+        }
+    }
+
+    function saveData() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(agendaData));
+    }
+
+    function dateKey(date) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+    }
+
+    function parseDate(value) {
+        const parts = value.split('-').map(Number);
+        return new Date(parts[0], parts[1] - 1, parts[2]);
+    }
+
+    function getMonday(date) {
+        const result = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+        const day = result.getDay();
+        result.setDate(result.getDate() + (day === 0 ? -6 : 1 - day));
+        return result;
+    }
+
+    function addDays(date, amount) {
+        const result = new Date(date);
+        result.setDate(result.getDate() + amount);
+        return result;
+    }
+
+    function formatDate(date) {
+        return date.toLocaleDateString('es-ES', {
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric'
+        });
+    }
+
+    function escapeHTML(value) {
+        return String(value).replace(/[&<>"']/g, function (char) {
+            return {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            }[char];
+        });
+    }
+
+    function getWeekTasks() {
+        const start = dateKey(currentMonday);
+        const end = dateKey(addDays(currentMonday, 4));
+
+        return agendaData.tasks.filter(task =>
+            !task.done && task.date >= start && task.date <= end
+        );
+    }
+
+    function getOverdueTasks() {
+        const start = dateKey(currentMonday);
+
+        return agendaData.tasks.filter(task =>
+            !task.done && task.date < start
+        ).sort((a, b) => a.date.localeCompare(b.date));
+    }
+
+    function renderAgenda() {
+        const grid = document.getElementById('agendaWeekGrid');
+        if (!grid) return;
+
+        const weekEnd = addDays(currentMonday, 4);
+        const label = document.getElementById('agendaWeekLabel');
+
+        label.textContent =
+            `${formatDate(currentMonday)} – ${formatDate(weekEnd)}`;
+
+        const todayKey = dateKey(new Date());
+        const names = ['LUNES', 'MARTES', 'MIÉRCOLES', 'JUEVES', 'VIERNES'];
+
+        grid.innerHTML = '';
+
+        for (let i = 0; i < 5; i++) {
+            const date = addDays(currentMonday, i);
+            const key = dateKey(date);
+
+            const tasks = agendaData.tasks.filter(task =>
+                !task.done && task.date === key
+            );
+
+            const day = document.createElement('section');
+            day.className = 'agenda-day' + (key === todayKey ? ' today' : '');
+
+            const taskHTML = tasks.length
+                ? tasks.map(task => `
+                    <div class="agenda-item">
+                        <input type="checkbox"
+                               data-complete="${escapeHTML(task.id)}"
+                               aria-label="Marcar como realizada">
+                        <div class="agenda-item-main">
+                            <div class="agenda-item-text">${escapeHTML(task.text)}</div>
+                            <div class="agenda-item-meta">
+                                <span class="agenda-tag">${escapeHTML(task.type || 'Tarea')}</span>
+                            </div>
+                        </div>
+                    </div>
+                `).join('')
+                : '<div class="agenda-empty">Sin tareas pendientes</div>';
+
+            day.innerHTML = `
+                <div class="agenda-day-head">
+                    <div>
+                        <div class="agenda-day-name">${names[i]}</div>
+                        <div class="agenda-day-date">${formatDate(date)}</div>
+                    </div>
+                    <span class="agenda-day-count">${tasks.length} pendientes</span>
+                </div>
+                <div class="agenda-day-body">
+                    ${taskHTML}
+                    <button type="button" class="agenda-add" data-add-day="${key}">
+                        <i class="fa-solid fa-plus"></i> Añadir tarea
+                    </button>
+                </div>
+            `;
+
+            grid.appendChild(day);
+        }
+
+        renderOverdue();
+        renderCounters();
+        renderNotes();
+        renderHistory();
+    }
+
+    function renderOverdue() {
+        const list = document.getElementById('agendaOverdueList');
+        const panel = document.getElementById('agendaOverduePanel');
+        if (!list || !panel) return;
+
+        const tasks = getOverdueTasks();
+
+        list.innerHTML = tasks.length
+            ? tasks.map(task => `
+                <div class="agenda-item">
+                    <input type="checkbox"
+                           data-complete="${escapeHTML(task.id)}"
+                           aria-label="Marcar como realizada">
+                    <div class="agenda-item-main">
+                        <div class="agenda-item-text">${escapeHTML(task.text)}</div>
+                        <div class="agenda-item-meta">
+                            <span class="agenda-tag">${escapeHTML(task.type || 'Tarea')}</span>
+                            <span class="agenda-tag">Fecha original: ${formatDate(parseDate(task.date))}</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('')
+            : '<div class="agenda-overdue-empty">No tienes tareas pendientes de semanas anteriores.</div>';
+    }
+
+    function renderCounters() {
+        document.getElementById('agendaPendingCount').textContent =
+            getWeekTasks().length;
+
+        document.getElementById('agendaOverdueCount').textContent =
+            getOverdueTasks().length;
+
+        document.getElementById('agendaDoneCount').textContent =
+            agendaData.tasks.filter(task => task.done).length;
+    }
+
+    function renderNotes() {
+        const key = dateKey(currentMonday);
+        const notes = agendaData.notes[key] || {};
+
+        document.getElementById('agendaSaturdayNotes').value = notes.saturday || '';
+        document.getElementById('agendaSundayNotes').value = notes.sunday || '';
+    }
+
+    function renderHistory() {
+        const list = document.getElementById('agendaHistoryList');
+        if (!list) return;
+
+        const completed = agendaData.tasks
+            .filter(task => task.done)
+            .sort((a, b) => (b.doneAt || '').localeCompare(a.doneAt || ''));
+
+        list.innerHTML = completed.length
+            ? completed.map(task => `
+                <div class="agenda-history-row">
+                    <span>${escapeHTML(task.text)}</span>
+                    <span>Realizada: ${task.doneAt ? formatDate(parseDate(task.doneAt)) : '—'}</span>
+                </div>
+            `).join('')
+            : '<div class="agenda-empty">Todavía no hay tareas realizadas.</div>';
+    }
+
+    function showAddForm(date) {
+        const day = document.querySelector(`[data-add-day="${date}"]`);
+        if (!day) return;
+
+        const container = day.closest('.agenda-day-body');
+        if (container.querySelector('.agenda-add-form')) return;
+
+        const form = document.createElement('form');
+        form.className = 'agenda-add-form';
+
+        form.innerHTML = `
+            <input name="text" type="text"
+                   placeholder="Escribe la tarea o recordatorio..." required>
+            <select name="type">
+                <option value="Tarea">Tarea</option>
+                <option value="Visita">Visita</option>
+                <option value="Llamada">Llamada</option>
+                <option value="Recordatorio">Recordatorio</option>
+                <option value="Nota">Nota</option>
+            </select>
+            <div class="agenda-form-actions">
+                <button class="agenda-save" type="submit">Guardar</button>
+                <button class="agenda-cancel" type="button">Cancelar</button>
+            </div>
+        `;
+
+        container.insertBefore(form, day);
+
+        form.querySelector('input').focus();
+
+        form.addEventListener('submit', function (event) {
+            event.preventDefault();
+
+            const text = form.elements.text.value.trim();
+            if (!text) return;
+
+            agendaData.tasks.push({
+                id: 'task_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8),
+                text: text,
+                type: form.elements.type.value,
+                date: date,
+                done: false,
+                doneAt: null
+            });
+
+            saveData();
+            renderAgenda();
+        });
+
+        form.querySelector('.agenda-cancel').addEventListener('click', function () {
+            form.remove();
+        });
+    }
+
+    function completeTask(id) {
+        const task = agendaData.tasks.find(item => item.id === id);
+        if (!task || task.done) return;
+
+        task.done = true;
+        task.doneAt = dateKey(new Date());
+
+        saveData();
+        renderAgenda();
+    }
+
+    function changeWeek(amount) {
+        currentMonday = addDays(currentMonday, amount * 7);
+        renderAgenda();
+    }
+
+    function saveWeekendNotes() {
+        const key = dateKey(currentMonday);
+
+        agendaData.notes[key] = {
+            saturday: document.getElementById('agendaSaturdayNotes').value,
+            sunday: document.getElementById('agendaSundayNotes').value
+        };
+
+        saveData();
+    }
+
+    function initAgenda() {
+        if (!document.getElementById('page-agenda')) return;
+
+        loadData();
+        renderAgenda();
+
+        document.getElementById('agendaPrev').addEventListener('click', () => changeWeek(-1));
+        document.getElementById('agendaNext').addEventListener('click', () => changeWeek(1));
+
+        document.getElementById('agendaToday').addEventListener('click', () => {
+            currentMonday = getMonday(new Date());
+            renderAgenda();
+        });
+
+        document.getElementById('agendaWeekGrid').addEventListener('click', function (event) {
+            const button = event.target.closest('[data-add-day]');
+            if (button) showAddForm(button.dataset.addDay);
+        });
+
+        document.getElementById('agendaWeekGrid').addEventListener('change', function (event) {
+            const checkbox = event.target.closest('[data-complete]');
+            if (checkbox && checkbox.checked) completeTask(checkbox.dataset.complete);
+        });
+
+        document.getElementById('agendaOverdueList').addEventListener('change', function (event) {
+            const checkbox = event.target.closest('[data-complete]');
+            if (checkbox && checkbox.checked) completeTask(checkbox.dataset.complete);
+        });
+
+        document.getElementById('agendaSaturdayNotes').addEventListener('input', saveWeekendNotes);
+        document.getElementById('agendaSundayNotes').addEventListener('input', saveWeekendNotes);
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initAgenda);
+    } else {
+        initAgenda();
+    }
 })();
 
 </script>
