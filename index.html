@@ -12322,7 +12322,133 @@ function limpiar() {
         else if (n.length === 9) n = "34" + n;
         return n;
     }
+async function crearImagenOferta(p) {
+    if (!p.imagen) {
+        throw new Error("El producto no tiene fotografía.");
+    }
 
+    const ancho = 1080;
+    const alto = 1350;
+
+    const canvas = document.createElement("canvas");
+    canvas.width = ancho;
+    canvas.height = alto;
+
+    const ctx = canvas.getContext("2d");
+
+    // Fondo
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, ancho, alto);
+
+    // Cabecera STEIL
+    ctx.fillStyle = "#176d79";
+    ctx.fillRect(0, 0, ancho, 155);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 64px Arial";
+    ctx.fillText("STEIL", 65, 88);
+
+    ctx.font = "26px Arial";
+    ctx.fillText("UTILITY · SUMINISTRO INDUSTRIAL", 68, 128);
+
+    // Fotografía del producto
+    const imagenURL = URL.createObjectURL(p.imagen);
+
+    try {
+        const img = new Image();
+
+        await new Promise((resolve, reject) => {
+            img.onload = resolve;
+            img.onerror = reject;
+            img.src = imagenURL;
+        });
+
+        const zona = {
+            x: 65,
+            y: 190,
+            w: 950,
+            h: 690
+        };
+
+        const escala = Math.min(
+            zona.w / img.width,
+            zona.h / img.height
+        );
+
+        const w = img.width * escala;
+        const h = img.height * escala;
+
+        ctx.fillStyle = "#f4f6f7";
+        ctx.fillRect(zona.x, zona.y, zona.w, zona.h);
+
+        ctx.drawImage(
+            img,
+            zona.x + (zona.w - w) / 2,
+            zona.y + (zona.h - h) / 2,
+            w,
+            h
+        );
+    } finally {
+        URL.revokeObjectURL(imagenURL);
+    }
+
+    // Nombre del producto
+    ctx.fillStyle = "#263238";
+    ctx.font = "bold 48px Arial";
+
+    const nombre = p.nombre || "Producto STEIL";
+    const palabras = nombre.split(" ");
+    let linea = "";
+    let y = 965;
+
+    palabras.forEach(palabra => {
+        const prueba = linea ? linea + " " + palabra : palabra;
+
+        if (ctx.measureText(prueba).width > 940 && linea) {
+            ctx.fillText(linea, 70, y);
+            linea = palabra;
+            y += 62;
+        } else {
+            linea = prueba;
+        }
+    });
+
+    if (linea) ctx.fillText(linea, 70, y);
+
+    // Marca y referencia
+    ctx.fillStyle = "#68777d";
+    ctx.font = "30px Arial";
+
+    let detalle = [];
+    if (p.marca) detalle.push(p.marca);
+    if (p.referencia) detalle.push("Ref. " + p.referencia);
+
+    if (detalle.length) {
+        ctx.fillText(detalle.join(" · "), 70, y + 65);
+    }
+
+    // Precio, solo si está autorizado para mostrar
+    if (p.mostrarPrecio && p.precio !== "") {
+        ctx.fillStyle = "#176d79";
+        ctx.font = "bold 66px Arial";
+        ctx.fillText(p.precio + " €", 70, 1190);
+    }
+
+    // Pie comercial
+    ctx.fillStyle = "#176d79";
+    ctx.fillRect(0, 1270, ancho, 80);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 28px Arial";
+    ctx.fillText("STEIL UTILITY · TU PROVEEDOR INDUSTRIAL", 65, 1320);
+
+    return await new Promise((resolve, reject) => {
+        canvas.toBlob(blob => {
+            if (blob) resolve(blob);
+            else reject(new Error("No se pudo generar la imagen."));
+        }, "image/jpeg", 0.92);
+    });
+}
 function textoFicha(p) {
     const cliente = $("prodCliente").value.trim();
 
@@ -12361,13 +12487,10 @@ $("prodWhatsApp").addEventListener("click", async function () {
         return;
     }
 
-    descargar(productoActual.imagen, productoActual.imagenNombre);
-    descargar(productoActual.pdf, productoActual.pdfNombre);
+    const p = productoActual;
 
-    const url = "https://web.whatsapp.com/send?phone=" +
-        numero + "&text=" + encodeURIComponent(textoFicha(productoActual));
-
-    const ventana = window.open(url, "_blank");
+    // Abrir la ventana durante el clic del usuario
+    const ventana = window.open("about:blank", "_blank");
 
     if (!ventana) {
         aviso("Permite las ventanas emergentes para abrir WhatsApp.", true);
@@ -12375,20 +12498,49 @@ $("prodWhatsApp").addEventListener("click", async function () {
     }
 
     try {
+        // Crear y descargar la imagen comercial
+        const imagenOferta = await crearImagenOferta(p);
+
+        const nombreSeguro = (p.nombre || "producto")
+            .replace(/[^a-z0-9_-]/gi, "_");
+
+        descargar(
+            imagenOferta,
+            "Oferta_STEIL_" + nombreSeguro + ".jpg"
+        );
+
+        // Descargar PDF técnico por separado
+        if (p.pdf) {
+            descargar(p.pdf, p.pdfNombre || "Ficha_tecnica.pdf");
+        }
+
+        // Preparar mensaje personalizado
+        const url = "https://web.whatsapp.com/send?phone=" +
+            numero + "&text=" +
+            encodeURIComponent(textoFicha(p));
+
+        ventana.location.href = url;
+
+        // Registrar la oferta
         await registrarEnvio("WhatsApp");
 
         limpiar();
 
         aviso(
-            "Oferta registrada. WhatsApp está abierto. Adjunta los archivos y envía el mensaje.",
+            "Oferta preparada. Adjunta la imagen comercial y el PDF técnico en WhatsApp.",
             true
         );
+
     } catch (error) {
         console.error(error);
-        aviso("WhatsApp se ha abierto, pero no se pudo guardar el registro.", true);
+        ventana.close();
+
+        aviso(
+            "No se pudo generar la imagen comercial: " + error.message,
+            true
+        );
     }
 });
-
 $("prodEmail").addEventListener("click", async function () {
     if (!productoActual) {
         aviso("Primero selecciona un producto.", true);
