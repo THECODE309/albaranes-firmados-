@@ -11978,7 +11978,11 @@
 
         <div class="prod-card">
             <h2>Enviar ficha al cliente</h2>
-
+<div class="prod-field">
+    <label>NOMBRE DEL CLIENTE</label>
+    <input id="prodCliente" type="text"
+           placeholder="Nombre de la persona o empresa">
+</div>
             <div class="prod-field">
                 <label>TELÉFONO PARA WHATSAPP</label>
                 <input id="prodTelefono" type="tel" placeholder="Ej. 600123456">
@@ -12016,6 +12020,16 @@ Generar ficha comercial PDF
             </div>
 
             <div class="prod-notice" id="prodEnvioAviso"></div>
+            <div class="prod-card" style="margin-top:16px">
+    <h2>Histórico de ofertas y envíos</h2>
+    <div class="prod-field">
+        <input id="prodBuscarEnvios"
+               placeholder="Buscar por cliente o producto...">
+    </div>
+    <div class="prod-list" id="prodListaEnvios">
+        <div class="prod-empty">Cargando histórico...</div>
+    </div>
+</div>
         </div>
 
     </section>
@@ -12029,7 +12043,8 @@ Generar ficha comercial PDF
     window.__STEIL_CATALOGO_V1__ = true;
 
     const DB_NAME = "STEIL_CATALOGO_PRODUCTOS";
-    const DB_VERSION = 1;
+const DB_VERSION = 2;
+const STORE_ENVIOS = "envios";
     const STORE = "productos";
 
     let db = null;
@@ -12050,8 +12065,13 @@ Generar ficha comercial PDF
 
             request.onupgradeneeded = function () {
                 const database = request.result;
-                if (!database.objectStoreNames.contains(STORE)) {
-                    database.createObjectStore(STORE, { keyPath: "id" });
+               if (!database.objectStoreNames.contains(STORE)) {
+    database.createObjectStore(STORE, { keyPath: "id" });
+}
+
+if (!database.objectStoreNames.contains(STORE_ENVIOS)) {
+    database.createObjectStore(STORE_ENVIOS, { keyPath: "id" });
+}
                 }
             };
 
@@ -12074,7 +12094,7 @@ Generar ficha comercial PDF
             request.onerror = () => reject(request.error);
         });
     }
-
+function escapar(texto) {
     function escapar(texto) {
         return String(texto || "").replace(/[&<>"']/g, c => ({
             "&": "&amp;", "<": "&lt;", ">": "&gt;",
@@ -12158,23 +12178,37 @@ Generar ficha comercial PDF
         });
     }
 
-    function limpiar() {
-        productoActual = null;
-        imagenTemporal = null;
-        pdfTemporal = null;
+function limpiar() {
+    productoActual = null;
+    imagenTemporal = null;
+    pdfTemporal = null;
 
-        $("prodFormulario").reset();
-        $("prodFormTitulo").textContent = "Ficha del producto";
-        $("prodImagenPreview").hidden = true;
-        $("prodImagenNombre").textContent = "Selecciona una fotografía desde tu ordenador.";
-        $("prodPDFNombre").textContent = "Selecciona el PDF del fabricante.";
-        $("prodSeleccionado").textContent = "Selecciona un producto del histórico para preparar su envío.";
+    $("prodFormulario").reset();
 
-        if (imagenURL) URL.revokeObjectURL(imagenURL);
-        imagenURL = null;
-        aviso("");
-        aviso("", true);
-    }
+    $("prodTelefono").value = "";
+    $("prodCorreo").value = "";
+    $("prodCliente").value = "";
+
+    $("prodFormTitulo").textContent = "Ficha del producto";
+
+    $("prodImagenPreview").src = "";
+    $("prodImagenPreview").hidden = true;
+
+    $("prodImagenNombre").textContent =
+        "Selecciona una fotografía desde tu ordenador.";
+
+    $("prodPDFNombre").textContent =
+        "Selecciona el PDF del fabricante.";
+
+    $("prodSeleccionado").textContent =
+        "Selecciona un producto de la biblioteca para preparar su envío.";
+
+    if (imagenURL) URL.revokeObjectURL(imagenURL);
+    imagenURL = null;
+
+    aviso("");
+    aviso("", true);
+}
 
     function cargarFormulario(p) {
         productoActual = p;
@@ -12289,68 +12323,123 @@ Generar ficha comercial PDF
         return n;
     }
 
-    function textoFicha(p) {
-        let texto = "STEIL · FICHA DE PRODUCTO\n";
-        texto += p.nombre + "\n";
-        if (p.referencia) texto += "Referencia: " + p.referencia + "\n";
-        if (p.marca) texto += "Marca: " + p.marca + "\n";
-        if (p.descripcion) texto += "\n" + p.descripcion + "\n";
-        if (p.mostrarPrecio && p.precio !== "") {
-            texto += "\nPrecio unitario: " + p.precio + " €";
-        }
-        texto += "\n\nFotografía y ficha técnica disponibles como archivos adjuntos.";
-        return texto;
+function textoFicha(p) {
+    const cliente = $("prodCliente").value.trim();
+
+    let texto = cliente
+        ? "Hola " + cliente + ",\n\n"
+        : "Hola,\n\n";
+
+    texto += "Te enviamos la siguiente oferta de STEIL:\n\n";
+    texto += p.nombre + "\n";
+
+    if (p.referencia) texto += "Referencia: " + p.referencia + "\n";
+    if (p.marca) texto += "Marca: " + p.marca + "\n";
+    if (p.descripcion) texto += "\n" + p.descripcion + "\n";
+
+    if (p.mostrarPrecio && p.precio !== "") {
+        texto += "\nPrecio unitario: " + p.precio + " €";
     }
 
-    $("prodWhatsApp").addEventListener("click", function () {
-        if (!productoActual) {
-            aviso("Primero selecciona un producto.", true);
-            return;
-        }
+    texto += "\n\nFotografía y ficha técnica disponibles como archivos adjuntos.";
+    texto += "\n\nSTEIL UTILITY";
 
-        const numero = telefonoNormalizado();
-        if (!numero) {
-            aviso("Introduce el teléfono del cliente.", true);
-            $("prodTelefono").focus();
-            return;
-        }
+    return texto;
+}
 
-        descargar(productoActual.imagen, productoActual.imagenNombre);
-        descargar(productoActual.pdf, productoActual.pdfNombre);
+$("prodWhatsApp").addEventListener("click", async function () {
+    if (!productoActual) {
+        aviso("Primero selecciona un producto de la biblioteca.", true);
+        return;
+    }
 
-        const url = "https://web.whatsapp.com/send?phone=" +
-            numero + "&text=" + encodeURIComponent(textoFicha(productoActual));
+    const numero = telefonoNormalizado();
 
-        window.open(url, "_blank");
-        aviso("Archivos descargados. Adjunta la fotografía y el PDF en WhatsApp y pulsa Enviar.", true);
-    });
+    if (!numero) {
+        aviso("Introduce el teléfono del cliente.", true);
+        $("prodTelefono").focus();
+        return;
+    }
 
-    $("prodEmail").addEventListener("click", function () {
-        if (!productoActual) {
-            aviso("Primero selecciona un producto.", true);
-            return;
-        }
+    descargar(productoActual.imagen, productoActual.imagenNombre);
+    descargar(productoActual.pdf, productoActual.pdfNombre);
 
-        const correo = $("prodCorreo").value.trim();
-        if (!correo) {
-            aviso("Introduce el correo del cliente.", true);
-            $("prodCorreo").focus();
-            return;
-        }
+    const url = "https://web.whatsapp.com/send?phone=" +
+        numero + "&text=" + encodeURIComponent(textoFicha(productoActual));
 
-        descargar(productoActual.imagen, productoActual.imagenNombre);
-        descargar(productoActual.pdf, productoActual.pdfNombre);
+    const ventana = window.open(url, "_blank");
 
-        const asunto = "Ficha de producto STEIL - " + productoActual.nombre;
-        const cuerpo = textoFicha(productoActual) +
-            "\n\nAdjuntamos la fotografía y la ficha técnica del producto.";
+    if (!ventana) {
+        aviso("Permite las ventanas emergentes para abrir WhatsApp.", true);
+        return;
+    }
 
-        window.location.href = "mailto:" + encodeURIComponent(correo) +
-            "?subject=" + encodeURIComponent(asunto) +
-            "&body=" + encodeURIComponent(cuerpo);
+    try {
+        await registrarEnvio("WhatsApp");
 
-        aviso("Se ha preparado el correo. Adjunta los archivos descargados antes de enviarlo.", true);
-    });
+        limpiar();
+
+        aviso(
+            "Oferta registrada. WhatsApp está abierto. Adjunta los archivos y envía el mensaje.",
+            true
+        );
+    } catch (error) {
+        console.error(error);
+        aviso("WhatsApp se ha abierto, pero no se pudo guardar el registro.", true);
+    }
+});
+
+$("prodEmail").addEventListener("click", async function () {
+    if (!productoActual) {
+        aviso("Primero selecciona un producto.", true);
+        return;
+    }
+
+    const correo = $("prodCorreo").value.trim();
+
+    if (!correo) {
+        aviso("Introduce el correo del cliente.", true);
+        $("prodCorreo").focus();
+        return;
+    }
+
+    const p = productoActual;
+
+    descargar(p.imagen, p.imagenNombre);
+    descargar(p.pdf, p.pdfNombre);
+
+    const asunto = "Oferta STEIL - " + p.nombre;
+    const cuerpo = textoFicha(p) +
+        "\n\nAdjuntamos la fotografía y la ficha técnica del producto.";
+
+    const mailto = "mailto:" + encodeURIComponent(correo) +
+        "?subject=" + encodeURIComponent(asunto) +
+        "&body=" + encodeURIComponent(cuerpo);
+
+    const ventana = window.open("", "_blank");
+
+    if (!ventana) {
+        aviso("Permite las ventanas emergentes para preparar el correo.", true);
+        return;
+    }
+
+    try {
+        await registrarEnvio("Correo");
+
+        ventana.location.href = mailto;
+
+        limpiar();
+
+        aviso(
+            "Oferta registrada. Adjunta los archivos descargados antes de enviar el correo.",
+            true
+        );
+    } catch (error) {
+        console.error(error);
+        ventana.close();
+        aviso("No se pudo guardar el registro de la oferta.", true);
+    }
+});
 
     $("prodDescargarFoto").addEventListener("click", function () {
         if (!productoActual || !productoActual.imagen) {
@@ -12531,14 +12620,16 @@ Generar ficha comercial PDF
 
 });
 
-    $("prodBuscar").addEventListener("input", listar);
+    );
     $("prodNuevo").addEventListener("click", limpiar);
     $("prodLimpiar").addEventListener("click", limpiar);
+    $("prodBuscarEnvios").addEventListener("input", pintarEnvios);
 
     (async function iniciar() {
         try {
             db = await abrirBD();
-            await listar();
+await listar();
+await pintarEnvios();
         } catch (error) {
             console.error(error);
             aviso("No se pudo abrir la base de datos local del catálogo.");
